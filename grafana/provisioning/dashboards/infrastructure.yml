@@ -1,7 +1,9 @@
 apiVersion: 1
 providers:
+  # Keep the provider ID stable; only the visible folder was renamed.
   - name: Infrastructure
-    folder: Infrastructure
+    folder: Homelab
+    folderUid: fg7xm1gp1xon4f
     type: file
     allowUiUpdates: false
     updateIntervalSeconds: 30

@@ -4,6 +4,8 @@ Grafana and single-node VictoriaMetrics on `dev.lab.wowww.ch`. The default
 dashboard shows the Debian VM, not the underlying Proxmox host. VictoriaMetrics
 scrapes every 30 seconds and retains samples for 30 days.
 
+The **wOwww** organization has three provisioned dashboards in **Homelab**:
+
 - [Infrastructure overview](https://monitoring.lab.wowww.ch/d/homelab-overview):
   CPU, memory, storage, network and per-project resource totals.
 - [Docker services](https://monitoring.lab.wowww.ch/d/homelab-docker):
@@ -34,6 +36,13 @@ scrapes every 30 seconds and retains samples for 30 days.
 
 The password is generated on the server only. After changing it in Grafana,
 the database holds the current password; the file is for initial setup only.
+
+On a fresh Grafana database, `bash deploy.sh` runs `grafana/initialize-profile.sh`
+inside Grafana to name the default organization `wOwww` and set the `admin`
+user's display name to `Eric`. Subsequent deployments preserve the profile
+and password. If setup is interrupted, rerun the deployment before changing
+the initial password. The dashboard folder is managed separately by Grafana's
+file provisioning and keeps its existing UID across deployments.
 
 ### DNS for multiple clients
 

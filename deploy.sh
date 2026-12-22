@@ -23,6 +23,14 @@ docker compose config --quiet
 docker compose run -T --rm --no-deps victoria-metrics \
     -promscrape.config=/etc/victoria-metrics/scrape.yml -promscrape.config.dryRun </dev/null
 docker compose run -T --rm --no-deps runtime-proxy haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg </dev/null
+# Only a fresh database uses the bootstrap password. Keep the marker until
+# both API updates succeed so an interrupted first deployment can be retried.
+docker compose run -T --rm --no-deps -l traefik.enable=false --entrypoint sh grafana -ec '
+    if [ ! -s "$GF_PATHS_DATA/grafana.db" ]; then
+        touch "$GF_PATHS_DATA/.profile-pending"
+    fi
+' </dev/null
 docker compose up -d </dev/null
+docker compose exec -T grafana sh < grafana/initialize-profile.sh
 docker compose ps
 REMOTE
