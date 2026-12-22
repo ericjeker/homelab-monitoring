@@ -1,0 +1,54 @@
+{
+  "uid": "homelab-docker",
+  "title": "Docker services",
+  "description": "Compose projects and services, automatically discovered on the selected VM. Resource totals include all replicas.",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {"from": "now-3h", "to": "now"},
+  "links": [
+    {"type": "link", "title": "Infrastructure overview", "url": "/d/homelab-overview", "includeVars": true, "keepTime": true},
+    {"type": "link", "title": "Monitoring health", "url": "/d/homelab-monitoring", "includeVars": true, "keepTime": true}
+  ],
+  "templating": {"list": [
+    {"name": "environment", "label": "Environment", "type": "query", "query": "label_values(up{job=\"cadvisor\"}, environment)", "refresh": 1, "sort": 1},
+    {"name": "host", "label": "Host", "type": "query", "query": "label_values(up{job=\"cadvisor\",environment=\"$environment\"}, host)", "refresh": 1, "sort": 1},
+    {"name": "project", "label": "Project", "type": "query", "query": "label_values(container_last_seen{environment=\"$environment\",host=\"$host\"}, project)", "refresh": 2, "sort": 1, "multi": true, "includeAll": true, "allValue": ".+", "current": {"text": "All", "value": "$__all"}},
+    {"name": "service", "label": "Service", "type": "query", "query": "label_values(container_last_seen{environment=\"$environment\",host=\"$host\",project=~\"$project\"}, service)", "refresh": 2, "sort": 1, "multi": true, "includeAll": true, "allValue": ".+", "current": {"text": "All", "value": "$__all"}}
+  ]},
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "CPU · cores",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 9},
+      "fieldConfig": {"defaults": {"unit": "suffix: cores", "min": 0}, "overrides": []},
+      "options": {"legend": {"displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"]}},
+      "targets": [{"refId": "A", "expr": "sum by (project, service) (rate(container_cpu_usage_seconds_total{environment=\"$environment\",host=\"$host\",project=~\"$project\",service=~\"$service\"}[5m]))", "legendFormat": "{{project}} / {{service}}"}]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Memory · working set",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 9},
+      "fieldConfig": {"defaults": {"unit": "bytes", "min": 0}, "overrides": []},
+      "options": {"legend": {"displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"]}},
+      "targets": [{"refId": "A", "expr": "sum by (project, service) (container_memory_working_set_bytes{environment=\"$environment\",host=\"$host\",project=~\"$project\",service=~\"$service\"})", "legendFormat": "{{project}} / {{service}}"}]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Network · received",
+      "gridPos": {"x": 0, "y": 9, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "Bps", "min": 0}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum by (project, service) (rate(container_network_receive_bytes_total{environment=\"$environment\",host=\"$host\",project=~\"$project\",service=~\"$service\"}[5m]))", "legendFormat": "{{project}} / {{service}}"}]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Network · transmitted",
+      "gridPos": {"x": 12, "y": 9, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "Bps", "min": 0}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum by (project, service) (rate(container_network_transmit_bytes_total{environment=\"$environment\",host=\"$host\",project=~\"$project\",service=~\"$service\"}[5m]))", "legendFormat": "{{project}} / {{service}}"}]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Containers seen in the last two minutes",
+      "description": "Container presence, not an application health check. A stopped service will drop out of the series.",
+      "gridPos": {"x": 0, "y": 17, "w": 24, "h": 8},
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "count by (project, service) (container_last_seen{environment=\"$environment\",host=\"$host\",project=~\"$project\",service=~\"$service\"} > time() - 120)", "legendFormat": "{{project}} / {{service}}"}]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "uid": "homelab-monitoring",
+  "title": "Monitoring health",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {"from": "now-6h", "to": "now"},
+  "links": [
+    {"type": "link", "title": "Infrastructure overview", "url": "/d/homelab-overview", "includeVars": true, "keepTime": true},
+    {"type": "link", "title": "Docker services", "url": "/d/homelab-docker", "includeVars": true, "keepTime": true}
+  ],
+  "templating": {"list": [
+    {"name": "environment", "label": "Environment", "type": "query", "query": "label_values(up{job=\"victoria-metrics\"}, environment)", "refresh": 1, "sort": 1},
+    {"name": "host", "label": "Host", "type": "query", "query": "label_values(up{job=\"victoria-metrics\",environment=\"$environment\"}, host)", "refresh": 1, "sort": 1}
+  ]},
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Scrape targets",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 4},
+      "options": {"colorMode": "background", "graphMode": "none"},
+      "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}, "mappings": [{"type": "value", "options": {"0": {"text": "Down"}, "1": {"text": "Up"}}}]}, "overrides": []},
+      "targets": [{"refId": "A", "instant": true, "expr": "up{environment=\"$environment\",host=\"$host\"}", "legendFormat": "{{job}}"}]
+    },
+    {
+      "id": 2, "type": "stat", "title": "Monitoring stack · total working set",
+      "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+      "fieldConfig": {"defaults": {"unit": "bytes"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum(container_memory_working_set_bytes{environment=\"$environment\",host=\"$host\",project=\"homelab-monitoring\"})"}]
+    },
+    {
+      "id": 3, "type": "stat", "title": "Metrics volume free space",
+      "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+      "fieldConfig": {"defaults": {"unit": "bytes"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "vm_free_disk_space_bytes{environment=\"$environment\",host=\"$host\"}"}]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Memory · working set",
+      "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "bytes", "min": 0}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "container_memory_working_set_bytes{environment=\"$environment\",host=\"$host\",project=\"homelab-monitoring\"}", "legendFormat": "{{service}}"}]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Working set as share of memory limit",
+      "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "100 * container_memory_working_set_bytes{environment=\"$environment\",host=\"$host\",project=\"homelab-monitoring\"} / (container_spec_memory_limit_bytes{environment=\"$environment\",host=\"$host\",project=\"homelab-monitoring\"} > 0)", "legendFormat": "{{service}}"}]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "VictoriaMetrics data and index size",
+      "gridPos": {"x": 0, "y": 12, "w": 12, "h": 7},
+      "fieldConfig": {"defaults": {"unit": "bytes", "min": 0}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum(vm_data_size_bytes{environment=\"$environment\",host=\"$host\"})", "legendFormat": "Data and index"}]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Samples ingested per second",
+      "gridPos": {"x": 12, "y": 12, "w": 12, "h": 7},
+      "fieldConfig": {"defaults": {"min": 0}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "rate(vm_rows_inserted_total{environment=\"$environment\",host=\"$host\",type=\"promscrape\"}[5m])", "legendFormat": "Scraped"}]
+    }
+  ]
+}

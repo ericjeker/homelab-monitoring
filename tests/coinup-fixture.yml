@@ -1,0 +1,18 @@
+# Stand-ins for the two app services in CoinUp's production dashboard.
+# No application images, credentials, production networks or public ports.
+x-idle: &idle
+  image: traefik:v3.7.9
+  entrypoint: ["sleep", "1800"]
+  read_only: true
+  cap_drop: [ALL]
+  mem_limit: 16m
+  labels:
+    traefik.enable: "false"
+
+services:
+  api: *idle
+  dashboard: *idle
+
+networks:
+  default:
+    internal: true
