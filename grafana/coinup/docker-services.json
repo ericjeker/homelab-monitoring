@@ -9,10 +9,18 @@
       "id": 1,
       "type": "stat",
       "title": "Service availability",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }
+          ]
+        },
+        "overrides": []
+      },
       "gridPos": { "h": 8, "w": 24, "x": 0, "y": 0 },
       "targets": [
         {
-          "refId": "A", "expr": "max by (name) (container_last_seen{environment=\"coinup-production\",name=~\"traefik|api|dashboard|victoria-metrics|grafana|node-exporter|cadvisor|process-exporter|blackbox-exporter|alertmanager\"})",
+          "refId": "A", "instant": true, "expr": "time() - max by (name) (container_last_seen{environment=\"coinup-production\",container_label_com_docker_compose_project=\"coinup\"}) < bool 60",
           "legendFormat": "{{name}}"
         }
       ]
@@ -24,7 +32,7 @@
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
       "targets": [
         {
-          "refId": "A", "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{environment=\"coinup-production\",name=~\"traefik|api|dashboard|victoria-metrics|grafana|node-exporter|cadvisor|process-exporter|blackbox-exporter|alertmanager\"}[5m])) * 100",
+          "refId": "A", "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{environment=\"coinup-production\",container_label_com_docker_compose_project=\"coinup\"}[5m])) * 100",
           "legendFormat": "{{name}}"
         }
       ]
@@ -36,7 +44,7 @@
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
       "targets": [
         {
-          "refId": "A", "expr": "max by (name) (container_memory_working_set_bytes{environment=\"coinup-production\",name=~\"traefik|api|dashboard|victoria-metrics|grafana|node-exporter|cadvisor|process-exporter|blackbox-exporter|alertmanager\"})",
+          "refId": "A", "expr": "max by (name) (container_memory_working_set_bytes{environment=\"coinup-production\",container_label_com_docker_compose_project=\"coinup\"})",
           "legendFormat": "{{name}}"
         }
       ]

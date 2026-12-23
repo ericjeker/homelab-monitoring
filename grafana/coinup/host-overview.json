@@ -26,7 +26,7 @@
           "legendFormat": "memory used %"
         },
         {
-          "refId": "B", "expr": "(1 - node_memory_SwapFree_bytes{environment=\"coinup-production\"} / node_memory_SwapTotal_bytes{environment=\"coinup-production\"}) * 100",
+          "refId": "B", "expr": "100 * (node_memory_SwapTotal_bytes{environment=\"coinup-production\"} - node_memory_SwapFree_bytes{environment=\"coinup-production\"}) / clamp_min(node_memory_SwapTotal_bytes{environment=\"coinup-production\"}, 1)",
           "legendFormat": "swap used %"
         }
       ]

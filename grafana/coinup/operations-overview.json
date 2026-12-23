@@ -88,7 +88,7 @@
       },
       "targets": [
         {
-          "refId": "A", "expr": "time() - max by (name) (container_last_seen{environment=\"coinup-production\",name=~\"traefik|api|dashboard|victoria-metrics|grafana|node-exporter|cadvisor|process-exporter|blackbox-exporter|alertmanager|vmalert\"}) < bool 60",
+          "refId": "A", "instant": true, "expr": "time() - max by (name) (container_last_seen{environment=\"coinup-production\",container_label_com_docker_compose_project=\"coinup\"}) < bool 60",
           "legendFormat": "{{name}}"
         }
       ]
@@ -141,7 +141,7 @@
           "legendFormat": "memory used %"
         },
         {
-          "refId": "B", "expr": "(1 - node_memory_SwapFree_bytes{environment=\"coinup-production\"} / node_memory_SwapTotal_bytes{environment=\"coinup-production\"}) * 100",
+          "refId": "B", "expr": "100 * (node_memory_SwapTotal_bytes{environment=\"coinup-production\"} - node_memory_SwapFree_bytes{environment=\"coinup-production\"}) / clamp_min(node_memory_SwapTotal_bytes{environment=\"coinup-production\"}, 1)",
           "legendFormat": "swap used %"
         }
       ]
@@ -196,7 +196,7 @@
       "fieldConfig": { "defaults": { "unit": "percent", "min": 0 }, "overrides": [] },
       "targets": [
         {
-          "refId": "A", "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{environment=\"coinup-production\",name=~\"traefik|api|dashboard|victoria-metrics|grafana|node-exporter|cadvisor|process-exporter|blackbox-exporter|alertmanager|vmalert\"}[5m])) * 100",
+          "refId": "A", "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{environment=\"coinup-production\",container_label_com_docker_compose_project=\"coinup\"}[5m])) * 100",
           "legendFormat": "{{name}}"
         }
       ]
@@ -209,7 +209,7 @@
       "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] },
       "targets": [
         {
-          "refId": "A", "expr": "max by (name) (container_memory_working_set_bytes{environment=\"coinup-production\",name=~\"traefik|api|dashboard|victoria-metrics|grafana|node-exporter|cadvisor|process-exporter|blackbox-exporter|alertmanager|vmalert\"})",
+          "refId": "A", "expr": "max by (name) (container_memory_working_set_bytes{environment=\"coinup-production\",container_label_com_docker_compose_project=\"coinup\"})",
           "legendFormat": "{{name}}"
         }
       ]

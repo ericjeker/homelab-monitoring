@@ -10,7 +10,7 @@
     {"type": "link", "title": "Docker services", "url": "/d/homelab-docker", "includeVars": true, "keepTime": true}
   ],
   "templating": {"list": [
-    {"name": "environment", "label": "Environment", "type": "query", "query": "label_values(up{job=\"victoria-metrics\"}, environment)", "refresh": 1, "sort": 1},
+    {"name": "environment", "label": "Environment", "type": "query", "query": "label_values(up{job=\"victoria-metrics\",environment!=\"coinup-production\"}, environment)", "refresh": 1, "sort": 1},
     {"name": "host", "label": "Host", "type": "query", "query": "label_values(up{job=\"victoria-metrics\",environment=\"$environment\"}, host)", "refresh": 1, "sort": 1}
   ]},
   "panels": [

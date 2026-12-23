@@ -27,11 +27,54 @@ contains five dashboards imported from the CoinUp workspace's
 - [Process top](https://monitoring.lab.wowww.ch/d/coinup-process-top)
 
 `grafana/coinup/` is provisioned separately from `grafana/dashboards/`.
-The import includes dashboard definitions only. All CoinUp queries require
-`environment="coinup-production"` in VictoriaMetrics so the local VM cannot
-appear as the production server. Expect **No data** until a private metrics
-feed supplies CoinUp's node, cAdvisor, process and API probe samples with
-that label. Keep the original container `name` and `job="api-blackbox"` labels.
+CoinUp's `vmagent` sends the same 15-second samples to its local VictoriaMetrics
+and to Homelab. Local storage and alerting continue during a Homelab outage.
+The remote copy carries `environment="coinup-production"` and `host="coinup-prod-01"`.
+The API probe tests the internal API; the Docker heartbeat measures container
+presence. History from before the cutover remains on the production VM.
+
+## Private ingestion for remote sites
+
+All writers share `http://100.110.24.87:8429/api/v1/write`. WireGuard encrypts
+the connection. Tailscale Serve forwards TCP to a private Unix socket on the
+VM. `metrics-ingest` accepts only an authenticated `POST` to that exact path,
+removes the bearer header and adds the writer's configured labels before
+forwarding to VictoriaMetrics. There is no public DNS record, Funnel, Docker
+port mapping or Traefik route for ingestion.
+
+On a new receiver, after `bash deploy.sh`, enable the persistent mapping once
+on the VM (Tailscale 1.104.7 or compatible):
+
+```sh
+sudo tailscale serve --bg --tcp=8429 unix:/opt/homelab-monitoring/ingest/write.sock
+tailscale serve status
+```
+
+To onboard another host:
+
+1. Add one line to `ingest-writers`: `writer-id environment hostname`. Use a
+   unique writer ID per host. Deploy again. The deploy user (UID 1000) owns
+   `secrets/<writer-id>_auth` on the VM. HAProxy loads only a SHA-256 digest
+   of each authorization header and its label mapping.
+2. Transfer the token privately into the sender's secret store, omitting the
+   `Bearer ` prefix. Configure Prometheus remote write with the token file and
+   `-remoteWrite.forcePromProto=true` for vmagent. Leave `environment` and `host`
+   unset on the sender. These labels organize trusted writers in a shared
+   metrics store, not separate tenants.
+3. Give the sender a dedicated sidecar identity. Grant its tag access only
+   to `100.110.24.87` on `tcp:8429`. For example:
+
+   ```json
+   {"src":["tag:coinup-monitoring"],"dst":["100.110.24.87"],"ip":["tcp:8429"]}
+   ```
+
+   Define the tag owner in the tailnet policy and check for overlapping
+   grants. The live policy reserves TCP 8429 for writers. Personal devices
+   should reach Grafana but time out on the ingestion port.
+
+Remove a writer's row and redeploy to revoke the credential. Also revoke its
+sidecar and tag grant in Tailscale. Keep `secrets/` out of Git and back it up
+privately; losing these files requires rotating the corresponding sender tokens.
 
 ## Private access from a Tailscale client
 
@@ -125,9 +168,8 @@ Node Exporter reads VM statistics through read-only host mounts. cAdvisor
 uses host procfs for network counters and a socket-only HAProxy allowlist
 for Docker and containerd metadata. The raw runtime sockets are mounted only
 in the proxy, which has no network. No per-project container changes are
-needed: Compose labels become `project` and `service`. `environment` and
-`host` come from local scrape configuration. Future remote collectors should
-set their own host and environment labels before forwarding samples.
+needed: Compose labels become `project` and `service`. Local `environment` and
+`host` come from the scrape configuration; remote labels come from the receiver.
 
 ## Checks
 
@@ -135,9 +177,12 @@ After at least two minutes of samples, run on the VM:
 
 ```sh
 cd /opt/homelab-monitoring
-python3 tests/check_metrics.py
+python3 tests/check_metrics.py --coinup
 docker compose stats --no-stream
 ```
+
+Omit `--coinup` to check just the Homelab VM. With the flag, all six remote
+targets must have a successful sample less than 90 seconds old.
 
 For a multi-project test on a **separate local Linux Docker host**, use two
 isolated fixtures with CoinUp's `api` and `dashboard` service names.

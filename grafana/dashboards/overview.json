@@ -11,7 +11,7 @@
     {"type": "link", "title": "Monitoring health", "url": "/d/homelab-monitoring", "includeVars": true, "keepTime": true}
   ],
   "templating": {"list": [
-    {"name": "environment", "label": "Environment", "type": "query", "datasource": {"type": "prometheus", "uid": "victoria-metrics"}, "query": "label_values(up{job=\"node\"}, environment)", "refresh": 1, "sort": 1},
+    {"name": "environment", "label": "Environment", "type": "query", "datasource": {"type": "prometheus", "uid": "victoria-metrics"}, "query": "label_values(up{job=\"node\",environment!=\"coinup-production\"}, environment)", "refresh": 1, "sort": 1},
     {"name": "host", "label": "Host", "type": "query", "datasource": {"type": "prometheus", "uid": "victoria-metrics"}, "query": "label_values(up{job=\"node\",environment=\"$environment\"}, host)", "refresh": 1, "sort": 1}
   ]},
   "panels": [

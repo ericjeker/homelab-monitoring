@@ -24,6 +24,7 @@ def query(expr):
 
 args = argparse.ArgumentParser(description=__doc__)
 args.add_argument("--fixtures", action="store_true", help="Also check two synthetic Compose projects")
+args.add_argument("--coinup", action="store_true", help="Verify the live production feed and all CoinUp dashboards")
 opts = args.parse_args()
 containers = json.loads(docker("inspect", *docker("compose", "ps", "-q").splitlines()))
 services = {c["Config"]["Labels"]["com.docker.compose.service"]: c for c in containers}
@@ -56,3 +57,21 @@ for path in sorted(Path("grafana/dashboards").glob("*.json")):
                     if labels != [(project, "api")]:
                         raise ValueError(f"Unexpected service selection for {expr}: {labels}")
     print(f'{dashboard["title"]}: {len(dashboard["panels"])} panels OK')
+
+if opts.coinup:
+    receiver = services["metrics-ingest"]["HostConfig"]
+    if receiver["PortBindings"] or receiver["NetworkMode"] == "host":
+        raise ValueError("CoinUp receiver must only listen on the private Unix socket")
+    selector = '{environment="coinup-production",host="coinup-prod-01"}'
+    jobs = {"node", "cadvisor", "process", "api-blackbox", "alertmanager", "victoria-metrics"}
+    targets = query(f'up{selector} == 1 and (time() - timestamp(up{selector}) < 90)')
+    missing = jobs - {row["metric"]["job"] for row in targets}
+    if missing:
+        raise ValueError(f"Down or stale CoinUp targets: {sorted(missing)}")
+    for path in sorted(Path("grafana/coinup").glob("*.json")):
+        dashboard = json.loads(path.read_text())
+        panels = [p for p in dashboard["panels"] if p["type"] != "row"]
+        for panel in panels:
+            for target in panel["targets"]:
+                query(target["expr"])
+        print(f'CoinUp / {dashboard["title"]}: {len(panels)} panels OK')

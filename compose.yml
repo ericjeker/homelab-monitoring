@@ -58,6 +58,25 @@ services:
     labels:
       traefik.enable: "false"
 
+  metrics-ingest:
+    profiles: [ingest]
+    image: haproxy:3.2-alpine@sha256:6343ce34a132a5dceaa24767d739df2bd519f8f7c1079ae39e4821334e8eb42e
+    restart: unless-stopped
+    mem_limit: 32m
+    user: "1000:1000"
+    entrypoint: ["haproxy"]
+    command: ["-W", "-db", "-f", "/usr/local/etc/haproxy/haproxy.cfg"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ./ingest.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ./ingest:/run/ingest
+    networks: [metrics]
+    labels:
+      traefik.enable: "false"
+      monitoring.ingest.revision: ${INGEST_REVISION:-manual}
+
   node-exporter:
     image: prom/node-exporter:v1.13.1
     restart: unless-stopped
