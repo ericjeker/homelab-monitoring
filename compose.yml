@@ -25,6 +25,7 @@ services:
       - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
       - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
       - ./grafana/dashboards:/etc/grafana/dashboards:ro
+      - ./grafana/coinup:/etc/grafana/coinup:ro
     networks: [metrics, routing]
     labels:
       traefik.enable: "true"

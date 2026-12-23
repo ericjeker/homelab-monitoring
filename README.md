@@ -14,6 +14,25 @@ The **wOwww** organization has three provisioned dashboards in **Homelab**:
 - [Monitoring health](https://monitoring.lab.wowww.ch/d/homelab-monitoring):
   scrape status, monitoring memory usage and limits, ingestion and storage.
 
+### CoinUp dashboards
+
+The [CoinUp folder](https://monitoring.lab.wowww.ch/dashboards/f/coinup/coinup)
+contains five dashboards imported from the CoinUp workspace's
+`ansible/roles/docker/files/monitoring/grafana/dashboards` directory:
+
+- [CoinUp operations](https://monitoring.lab.wowww.ch/d/coinup-operations-overview)
+- [API availability](https://monitoring.lab.wowww.ch/d/coinup-api-availability)
+- [Docker services](https://monitoring.lab.wowww.ch/d/coinup-docker-services)
+- [Host overview](https://monitoring.lab.wowww.ch/d/coinup-host-overview)
+- [Process top](https://monitoring.lab.wowww.ch/d/coinup-process-top)
+
+`grafana/coinup/` is provisioned separately from `grafana/dashboards/`.
+The import includes dashboard definitions only. All CoinUp queries require
+`environment="coinup-production"` in VictoriaMetrics so the local VM cannot
+appear as the production server. Expect **No data** until a private metrics
+feed supplies CoinUp's node, cAdvisor, process and API probe samples with
+that label. Keep the original container `name` and `job="api-blackbox"` labels.
+
 ## Private access from a Tailscale client
 
 1. Connect to the tailnet. `tailscale ping dev-wowww-local.taila03665.ts.net`

@@ -1,0 +1,33 @@
+{
+  "uid": "coinup-process-top",
+  "title": "Process top",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": { "from": "now-24h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Top 10 executable CPU",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A", "expr": "topk(10, sum by (groupname) (rate(namedprocess_namegroup_cpu_seconds_total{environment=\"coinup-production\"}[5m])) * 100)",
+          "legendFormat": "{{groupname}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Top 10 executable resident memory",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 10 },
+      "targets": [
+        {
+          "refId": "A", "expr": "topk(10, sum by (groupname) (namedprocess_namegroup_memory_bytes{environment=\"coinup-production\",memtype=\"resident\"}))",
+          "legendFormat": "{{groupname}}"
+        }
+      ]
+    }
+  ]
+}

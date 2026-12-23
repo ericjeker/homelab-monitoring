@@ -1,0 +1,73 @@
+{
+  "uid": "coinup-docker-services",
+  "title": "Docker services",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": { "from": "now-24h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Service availability",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A", "expr": "max by (name) (container_last_seen{environment=\"coinup-production\",name=~\"traefik|api|dashboard|victoria-metrics|grafana|node-exporter|cadvisor|process-exporter|blackbox-exporter|alertmanager\"})",
+          "legendFormat": "{{name}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Container CPU",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "refId": "A", "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{environment=\"coinup-production\",name=~\"traefik|api|dashboard|victoria-metrics|grafana|node-exporter|cadvisor|process-exporter|blackbox-exporter|alertmanager\"}[5m])) * 100",
+          "legendFormat": "{{name}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Container memory",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "refId": "A", "expr": "max by (name) (container_memory_working_set_bytes{environment=\"coinup-production\",name=~\"traefik|api|dashboard|victoria-metrics|grafana|node-exporter|cadvisor|process-exporter|blackbox-exporter|alertmanager\"})",
+          "legendFormat": "{{name}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Container network",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "refId": "A", "expr": "sum by (name) (rate(container_network_receive_bytes_total{environment=\"coinup-production\",name=~\"traefik|api|dashboard\"}[5m]))",
+          "legendFormat": "{{name}} received"
+        },
+        {
+          "refId": "B", "expr": "sum by (name) (rate(container_network_transmit_bytes_total{environment=\"coinup-production\",name=~\"traefik|api|dashboard\"}[5m]))",
+          "legendFormat": "{{name}} sent"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Container filesystem usage",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        {
+          "refId": "A", "expr": "max by (name) (container_fs_usage_bytes{environment=\"coinup-production\",name=~\"traefik|api|dashboard\"})",
+          "legendFormat": "{{name}}"
+        }
+      ]
+    }
+  ]
+}

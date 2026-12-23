@@ -1,0 +1,32 @@
+{
+  "uid": "coinup-api-availability",
+  "title": "API availability",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": { "from": "now-24h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "API probe status",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "probe_success{environment=\"coinup-production\",job=\"api-blackbox\"}", "legendFormat": "API" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "API probe latency",
+      "gridPos": { "h": 8, "w": 16, "x": 8, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "probe_duration_seconds{environment=\"coinup-production\",job=\"api-blackbox\"}", "legendFormat": "seconds" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Recent failures",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+      "targets": [
+        { "refId": "A", "expr": "count_over_time(probe_success{environment=\"coinup-production\",job=\"api-blackbox\"}[15m]) - sum_over_time(probe_success{environment=\"coinup-production\",job=\"api-blackbox\"}[15m])", "legendFormat": "failed probes" }
+      ]
+    }
+  ]
+}
